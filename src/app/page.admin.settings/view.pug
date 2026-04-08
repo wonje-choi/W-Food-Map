@@ -1,0 +1,176 @@
+div(class="h-full flex flex-col")
+    div(class="p-6 pb-0")
+        h1(class="text-lg font-semibold text-zinc-950") ⚙️ 설정
+
+        //- 탭
+        div(class="flex gap-1 border-b border-gray-200 mt-4")
+            button(*ngFor="let t of [['categories','🏷 카테고리'],['regions','📍 지역'],['naver','🔑 네이버 API'],['password','🔒 비밀번호']]",
+                (click)="setTab(t[0])",
+                [class]="tab === t[0] ? 'px-4 py-2 text-[13px] font-medium text-orange-600 border-b-2 border-orange-500' : 'px-4 py-2 text-[13px] font-medium text-gray-500 hover:text-gray-700'") {{ t[1] }}
+
+    //- 카테고리 탭
+    div(*ngIf="tab === 'categories'", class="flex-1 min-h-0 overflow-auto p-6 pt-4 space-y-3")
+        div(class="flex justify-end")
+            button((click)="openCreateCategory()",
+                class="px-3 py-1.5 rounded-lg bg-orange-500 text-[13px] font-medium text-white hover:bg-orange-600 transition-colors") + 카테고리 추가
+
+        div(class="bg-white rounded-xl border border-gray-200 overflow-hidden")
+            table(class="w-full")
+                thead(class="bg-gray-50")
+                    tr
+                        th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 아이콘
+                        th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") ID
+                        th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 이름
+                        th(class="px-4 py-2.5 text-right text-xs font-medium text-gray-500") 관리
+                tbody
+                    tr(*ngFor="let c of categories", class="border-t border-gray-100 hover:bg-orange-50/40")
+                        td(class="px-4 py-2.5 text-xl") {{ c.icon }}
+                        td(class="px-4 py-2.5 text-[13px] text-gray-500 font-mono") {{ c.id }}
+                        td(class="px-4 py-2.5 text-[13px] text-gray-900 font-medium") {{ c.name }}
+                        td(class="px-4 py-2.5 text-right")
+                            button((click)="openEditCategory(c)", class="text-xs text-orange-600 hover:text-orange-800 mr-2") 수정
+                            button((click)="deleteCategory(c.id)", class="text-xs text-red-600 hover:text-red-800") 삭제
+
+            div(*ngIf="categories.length === 0", class="py-8 text-center")
+                div(class="text-2xl mb-1") 🏷
+                div(class="text-[13px] text-gray-400") 등록된 카테고리가 없습니다.
+
+    //- 지역 탭
+    div(*ngIf="tab === 'regions'", class="flex-1 min-h-0 flex p-6 pt-4 gap-4")
+        //- 테이블 영역
+        div(class="flex-1 min-w-0 flex flex-col space-y-3")
+            div(class="flex justify-end")
+                button((click)="openCreateRegion()",
+                    class="px-3 py-1.5 rounded-lg bg-orange-500 text-[13px] font-medium text-white hover:bg-orange-600 transition-colors") + 지역 추가
+
+            div(class="flex-1 min-h-0 overflow-auto bg-white rounded-xl border border-gray-200")
+                table(class="w-full")
+                    thead(class="bg-gray-50 sticky top-0")
+                        tr
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") ID
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 이름
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 위도
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 경도
+                            th(class="px-4 py-2.5 text-right text-xs font-medium text-gray-500") 관리
+                    tbody
+                        tr(*ngFor="let r of regions",
+                            (click)="selectRegion(r)",
+                            class="border-t border-gray-100 hover:bg-orange-50/40 cursor-pointer transition-colors",
+                            [class.bg-orange-50]="selectedRegionId === r.id")
+                            td(class="px-4 py-2.5 text-[13px] text-gray-500 font-mono") {{ r.id }}
+                            td(class="px-4 py-2.5 text-[13px] font-medium",
+                                [class]="selectedRegionId === r.id ? 'text-orange-700' : 'text-gray-900'") {{ r.name }}
+                            td(class="px-4 py-2.5 text-[13px] text-gray-500") {{ r.lat }}
+                            td(class="px-4 py-2.5 text-[13px] text-gray-500") {{ r.lng }}
+                            td(class="px-4 py-2.5 text-right")
+                                button((click)="openEditRegion(r); $event.stopPropagation()",
+                                    class="text-xs text-orange-600 hover:text-orange-800 mr-2") 수정
+                                button((click)="deleteRegion(r.id); $event.stopPropagation()",
+                                    class="text-xs text-red-600 hover:text-red-800") 삭제
+
+                div(*ngIf="regions.length === 0", class="py-8 text-center")
+                    div(class="text-2xl mb-1") 📍
+                    div(class="text-[13px] text-gray-400") 등록된 지역이 없습니다.
+
+        //- 지역 지도 미리보기
+        div(class="w-[380px] flex-shrink-0 rounded-xl overflow-hidden border border-gray-200")
+            wiz-component-map([restaurants]="regions",
+                [selectedId]="selectedRegionId",
+                (markerClick)="onRegionMarkerClick($event)")
+
+    //- 네이버 API 탭
+    div(*ngIf="tab === 'naver'", class="flex-1 min-h-0 overflow-auto p-6 pt-4")
+        div(class="bg-white rounded-xl border border-gray-200 p-5 space-y-4 max-w-lg")
+            div(class="flex items-center gap-3 mb-2")
+                div(class="flex items-center justify-center w-10 h-10 rounded-xl bg-green-100")
+                    span(class="text-xl") 🔑
+                div
+                    h3(class="text-[13px] font-semibold text-gray-900") 네이버 검색 API 키
+                    p(class="text-xs text-gray-500") 네이버 개발자 센터에서 발급받은 API 키를 입력하세요.
+            div(class="space-y-3")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") Client ID
+                    input([(ngModel)]="naverClientId", placeholder="네이버 API Client ID",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") Client Secret
+                    input(type="password", [(ngModel)]="naverClientSecret", placeholder="네이버 API Client Secret",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+            button((click)="saveNaverConfig()",
+                class="px-4 py-1.5 rounded-lg bg-orange-500 text-[13px] text-white font-medium hover:bg-orange-600 transition-colors") 저장
+
+    //- 비밀번호 탭
+    div(*ngIf="tab === 'password'", class="flex-1 min-h-0 overflow-auto p-6 pt-4")
+        div(class="bg-white rounded-xl border border-gray-200 p-5 space-y-4 max-w-lg")
+            div(class="flex items-center gap-3 mb-2")
+                div(class="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-100")
+                    span(class="text-xl") 🔒
+                div
+                    h3(class="text-[13px] font-semibold text-gray-900") 관리자 비밀번호 변경
+                    p(class="text-xs text-gray-500") 현재 비밀번호를 확인한 후 새 비밀번호를 설정합니다.
+            div(class="space-y-3")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 현재 비밀번호
+                    input(type="password", [(ngModel)]="currentPassword", placeholder="현재 비밀번호 입력",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 새 비밀번호
+                    input(type="password", [(ngModel)]="newPassword", placeholder="새 비밀번호 입력 (4자 이상)",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 새 비밀번호 확인
+                    input(type="password", [(ngModel)]="confirmPassword", placeholder="새 비밀번호 다시 입력",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+            button((click)="changePassword()",
+                class="px-4 py-1.5 rounded-lg bg-orange-500 text-[13px] text-white font-medium hover:bg-orange-600 transition-colors") 비밀번호 변경
+
+    //- 카테고리 폼 모달
+    div(*ngIf="showCategoryForm", class="fixed inset-0 z-50 flex items-center justify-center bg-black/40")
+        div(class="bg-white rounded-xl w-[400px] shadow-xl")
+            div(class="px-5 py-4 border-b border-gray-100 flex items-center justify-between")
+                h2(class="text-[15px] font-semibold text-gray-900") {{ editCategoryMode ? '카테고리 수정' : '카테고리 추가' }}
+                button((click)="showCategoryForm = false", class="text-gray-400 hover:text-gray-600") ✕
+            div(class="p-5 space-y-3")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") ID
+                    input([(ngModel)]="categoryForm.id", [disabled]="editCategoryMode",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none disabled:bg-gray-100")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 이름 *
+                    input([(ngModel)]="categoryForm.name",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 아이콘 (이모지)
+                    input([(ngModel)]="categoryForm.icon", placeholder="🍜",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+            div(class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2")
+                button((click)="showCategoryForm = false", class="px-4 py-1.5 rounded-lg border border-gray-300 text-[13px] text-gray-700 hover:bg-gray-50") 취소
+                button((click)="saveCategory()", class="px-4 py-1.5 rounded-lg bg-orange-500 text-[13px] text-white font-medium hover:bg-orange-600") 저장
+
+    //- 지역 폼 모달
+    div(*ngIf="showRegionForm", class="fixed inset-0 z-50 flex items-center justify-center bg-black/40")
+        div(class="bg-white rounded-xl w-[400px] shadow-xl")
+            div(class="px-5 py-4 border-b border-gray-100 flex items-center justify-between")
+                h2(class="text-[15px] font-semibold text-gray-900") {{ editRegionMode ? '지역 수정' : '지역 추가' }}
+                button((click)="showRegionForm = false", class="text-gray-400 hover:text-gray-600") ✕
+            div(class="p-5 space-y-3")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") ID
+                    input([(ngModel)]="regionForm.id", [disabled]="editRegionMode",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none disabled:bg-gray-100")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 이름 *
+                    input([(ngModel)]="regionForm.name",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div(class="grid grid-cols-2 gap-3")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 위도
+                        input(type="number", [(ngModel)]="regionForm.lat", step="0.0001",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 경도
+                        input(type="number", [(ngModel)]="regionForm.lng", step="0.0001",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+            div(class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2")
+                button((click)="showRegionForm = false", class="px-4 py-1.5 rounded-lg border border-gray-300 text-[13px] text-gray-700 hover:bg-gray-50") 취소
+                button((click)="saveRegion()", class="px-4 py-1.5 rounded-lg bg-orange-500 text-[13px] text-white font-medium hover:bg-orange-600") 저장

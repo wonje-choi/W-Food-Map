@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.restaurants",
+    "mode": "page",
+    "title": "/admin/restaurants",
+    "namespace": "admin.restaurants",
+    "category": "admin.restaurants",
+    "viewuri": "/admin/restaurants",
+    "preview": "",
+    "controller": "admin",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-restaurants()"
+}

@@ -1,0 +1,12 @@
+{
+    "id": "layout.admin",
+    "mode": "layout",
+    "title": "admin",
+    "namespace": "admin",
+    "category": "admin",
+    "viewuri": "admin",
+    "preview": "",
+    "controller": "admin",
+    "layout": "",
+    "template": "wiz-layout-admin()"
+}

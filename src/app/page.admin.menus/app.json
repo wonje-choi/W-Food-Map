@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.menus",
+    "mode": "page",
+    "title": "/admin/menus",
+    "namespace": "admin.menus",
+    "category": "admin",
+    "viewuri": "/admin/menus",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-menus()"
+}

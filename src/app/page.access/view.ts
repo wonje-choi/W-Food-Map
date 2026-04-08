@@ -4,17 +4,15 @@ import { Service } from '@wiz/libs/portal/season/service';
 export class Component implements OnInit {
     constructor(public service: Service) { }
 
-    public view: string = 'login';
-
-    public data: any = {
-        email: '',
-        password: ''
-    };
+    public password: string = '';
 
     public async ngOnInit() {
         await this.service.init();
-        let check = await this.service.auth.check();
-        if (check) return location.href = "/";
+        let { code, data } = await wiz.call("check");
+        if (code == 200 && data.role == 'admin') {
+            this.service.href("/admin");
+            return;
+        }
     }
 
     public async alert(message: string, status: string = 'error') {
@@ -29,25 +27,19 @@ export class Component implements OnInit {
     }
 
     public async login() {
-        let user = JSON.parse(JSON.stringify(this.data));
-        if (!user.email) {
-            await this.alert("이메일을 입력해주세요.");
-            return;
-        }
-        if (!user.password) {
+        if (!this.password) {
             await this.alert("비밀번호를 입력해주세요.");
             return;
         }
 
-        // user.password = this.service.auth.hash(user.password);
-
-        let { code, data } = await wiz.call("login", user);
+        let { code, data } = await wiz.call("login", { password: this.password });
 
         if (code == 200) {
-            location.href = "/";
-            await this.service.render();
+            location.href = "/admin";
         } else {
-            await this.alert(data.message || "로그인에 실패했습니다.", 'error');
+            await this.alert(data.message || "비밀번호가 올바르지 않습니다.", 'error');
+            this.password = '';
+            await this.service.render();
         }
     }
 }

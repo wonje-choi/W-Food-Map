@@ -1,0 +1,229 @@
+div(class="h-full flex flex-col")
+    //- 헤더
+    div(class="p-6 pb-0 space-y-4")
+        div(class="flex items-center justify-between")
+            h1(class="text-lg font-semibold text-zinc-950") 🍽 식당 관리
+            div(class="flex gap-2")
+                button((click)="toggleMap()",
+                    class="px-3 py-1.5 rounded-lg border text-[13px] font-medium transition-colors",
+                    [class]="showMap ? 'border-orange-300 text-orange-700 bg-orange-50' : 'border-gray-300 text-gray-700 hover:bg-gray-50'") 🗺 지도
+                button((click)="deduplicate()",
+                    class="px-3 py-1.5 rounded-lg border border-red-300 text-[13px] font-medium text-red-700 hover:bg-red-50 transition-colors") 🗑 중복 제거
+                button((click)="showBatchCollect = !showBatchCollect",
+                    class="px-3 py-1.5 rounded-lg border border-green-300 text-[13px] font-medium text-green-700 hover:bg-green-50 transition-colors") 📦 일괄 수집
+                button((click)="showCollect = !showCollect",
+                    class="px-3 py-1.5 rounded-lg border border-gray-300 text-[13px] font-medium text-gray-700 hover:bg-gray-50 transition-colors") 🔍 개별 수집
+                button((click)="openCreate()",
+                    class="px-3 py-1.5 rounded-lg bg-orange-500 text-[13px] font-medium text-white hover:bg-orange-600 transition-colors") + 식당 추가
+
+        //- 일괄 수집 패널
+        div(*ngIf="showBatchCollect", class="bg-white rounded-xl border border-green-200 p-4 space-y-3")
+            h3(class="text-[13px] font-semibold text-gray-900") 📦 전체 카테고리 일괄 수집
+            p(class="text-xs text-gray-500") 설정 페이지에 저장된 네이버 API 키를 사용하여 14개 카테고리 × 17개 지역 + 19개 세부지역의 식당 데이터를 자동 수집합니다.
+            div(*ngIf="!batchProgress.running")
+                button((click)="batchCollect()",
+                    class="px-4 py-2 rounded-lg bg-green-600 text-[13px] font-medium text-white hover:bg-green-500 transition-colors") 🚀 전체 수집 시작
+            div(*ngIf="batchProgress.running", class="space-y-2")
+                div(class="flex items-center gap-2")
+                    div(class="w-4 h-4 border-2 border-green-600 border-t-transparent rounded-full animate-spin")
+                    span(class="text-[13px] font-medium text-green-700") {{ batchProgress.current }} 수집 중... ({{ batchProgress.completed }}/{{ batchProgress.total }})
+                div(class="w-full bg-gray-200 rounded-full h-2")
+                    div(class="bg-green-600 h-2 rounded-full transition-all", [style.width.%]="batchProgress.total > 0 ? (batchProgress.completed / batchProgress.total * 100) : 0")
+            div(*ngIf="batchProgress.results.length > 0", class="mt-3")
+                h4(class="text-xs font-medium text-gray-500 mb-2") 수집 결과
+                div(class="grid grid-cols-2 gap-2")
+                    div(*ngFor="let r of batchProgress.results",
+                        class="flex items-center justify-between px-3 py-2 rounded-lg bg-gray-50 text-xs")
+                        span(class="font-medium text-gray-700") {{ r.name }}
+                        span(*ngIf="r.errors !== -1", class="text-green-600") +{{ r.count }}개
+                        span(*ngIf="r.errors === -1", class="text-red-500") 실패
+
+        //- 개별 수집 패널
+        div(*ngIf="showCollect", class="bg-white rounded-xl border border-gray-200 p-4 space-y-3")
+            h3(class="text-[13px] font-semibold text-gray-900") 네이버 데이터 수집
+            div(class="grid grid-cols-2 gap-3")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 검색어
+                    input([(ngModel)]="collectQuery", placeholder="맛집, 식당명 등",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 지역
+                    input([(ngModel)]="collectRegion", placeholder="서울 강남, 부산 해운대 등",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") Client ID (비워두면 설정값 사용)
+                    input([(ngModel)]="collectClientId", placeholder="Client ID",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                div
+                    label(class="block text-xs text-gray-500 mb-1") Client Secret
+                    input(type="password", [(ngModel)]="collectClientSecret", placeholder="Client Secret",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+            button((click)="collect()",
+                class="px-4 py-1.5 rounded-lg bg-green-600 text-[13px] font-medium text-white hover:bg-green-500 transition-colors") 수집 시작
+
+        //- 검색
+        div(class="flex gap-2")
+            div(class="flex-1 relative")
+                input([(ngModel)]="keyword", (keyup.enter)="search()", placeholder="식당명 검색...",
+                    class="block w-full rounded-lg border border-gray-300 pl-8 pr-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor",
+                    class="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400")
+                    path(stroke-linecap="round", stroke-linejoin="round", d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z")
+            button((click)="search()", class="px-3 py-1.5 rounded-lg bg-orange-500 text-[13px] font-medium text-white hover:bg-orange-600 transition-colors") 검색
+
+        //- 통계
+        div(class="text-xs text-gray-500") 전체 {{ total }}개 식당
+
+    //- 메인 영역: 테이블 + 지도
+    div(class="flex-1 min-h-0 flex p-6 pt-4 gap-4")
+        //- 테이블 영역
+        div(class="flex-1 min-w-0 flex flex-col")
+            div(class="flex-1 min-h-0 overflow-auto bg-white rounded-xl border border-gray-200")
+                table(class="w-full")
+                    thead(class="bg-gray-50 sticky top-0")
+                        tr
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 식당명
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 카테고리
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 평점
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 리뷰
+                            th(class="px-4 py-2.5 text-left text-xs font-medium text-gray-500") 가격대
+                            th(class="px-4 py-2.5 text-right text-xs font-medium text-gray-500") 관리
+                    tbody
+                        tr(*ngFor="let r of restaurants",
+                            (click)="selectForMap(r)",
+                            class="border-t border-gray-100 hover:bg-orange-50/40 cursor-pointer transition-colors",
+                            [class.bg-orange-50]="selectedRestaurantId === r.id")
+                            td(class="px-4 py-2.5 text-[13px] font-medium",
+                                [class]="selectedRestaurantId === r.id ? 'text-orange-700' : 'text-gray-900'") {{ r.name }}
+                            td(class="px-4 py-2.5 text-[13px] text-gray-600") {{ r.category_id }}
+                            td(class="px-4 py-2.5 text-[13px] text-yellow-600") ⭐ {{ r.rating?.toFixed(1) }}
+                            td(class="px-4 py-2.5 text-[13px] text-gray-500") {{ r.review_count }}
+                            td(class="px-4 py-2.5 text-[13px] text-gray-500") {{ getPriceLabel(r) }}
+                            td(class="px-4 py-2.5 text-right")
+                                button((click)="openEdit(r.id); $event.stopPropagation()",
+                                    class="text-xs text-orange-600 hover:text-orange-800 mr-2") 수정
+                                button((click)="remove(r.id); $event.stopPropagation()",
+                                    class="text-xs text-red-600 hover:text-red-800") 삭제
+
+                div(*ngIf="restaurants.length === 0", class="py-12 text-center")
+                    div(class="text-3xl mb-2") 🍽
+                    div(class="text-[13px] text-gray-400") 등록된 식당이 없습니다.
+
+        //- 지도 영역
+        div(*ngIf="showMap", class="w-[420px] flex-shrink-0 rounded-xl overflow-hidden border border-gray-200")
+            wiz-component-map([restaurants]="restaurants",
+                [selectedId]="selectedRestaurantId",
+                (markerClick)="onMarkerClick($event)")
+
+    //- 폼 모달
+    div(*ngIf="showForm", class="fixed inset-0 z-50 flex items-center justify-center bg-black/40")
+        div(class="bg-white rounded-xl w-[600px] max-h-[90vh] overflow-auto shadow-xl")
+            div(class="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between")
+                h2(class="text-[15px] font-semibold text-gray-900") {{ editMode ? '식당 수정' : '식당 추가' }}
+                button((click)="showForm = false", class="text-gray-400 hover:text-gray-600")
+                    svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-5")
+                        path(stroke-linecap="round", stroke-linejoin="round", d="M6 18 18 6M6 6l12 12")
+
+            div(class="p-5 space-y-3")
+                div(class="grid grid-cols-2 gap-3")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 식당명 *
+                        input([(ngModel)]="form.name",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 카테고리
+                        select([(ngModel)]="form.category_id",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                            option(*ngFor="let c of categories", [value]="c.id") {{ c.name }}
+
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 주소
+                    input([(ngModel)]="form.address",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+
+                div(class="grid grid-cols-4 gap-3")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 위도
+                        input(type="number", [(ngModel)]="form.lat", step="0.0001",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 경도
+                        input(type="number", [(ngModel)]="form.lng", step="0.0001",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 평점
+                        input(type="number", [(ngModel)]="form.rating", step="0.1", min="0", max="5",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 리뷰수
+                        input(type="number", [(ngModel)]="form.review_count",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+
+                div(class="grid grid-cols-3 gap-3")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 전화번호
+                        input([(ngModel)]="form.phone",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 최소 가격 (원)
+                        input(type="number", [(ngModel)]="form.min_price", min="0", step="1000",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 최대 가격 (원)
+                        input(type="number", [(ngModel)]="form.max_price", min="0", step="1000",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+
+                div(class="grid grid-cols-4 gap-3")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 오픈
+                        input([(ngModel)]="form.open_time", placeholder="09:00",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 마감
+                        input([(ngModel)]="form.close_time", placeholder="22:00",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 브레이크 시작
+                        input([(ngModel)]="form.break_start", placeholder="15:00",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                    div
+                        label(class="block text-xs text-gray-500 mb-1") 브레이크 끝
+                        input([(ngModel)]="form.break_end", placeholder="17:00",
+                            class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 휴무일
+                    input([(ngModel)]="form.closed_days", placeholder="Mon,Tue",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+
+                div(class="flex gap-3")
+                    label(class="flex items-center gap-1.5 text-[13px] text-gray-600 cursor-pointer")
+                        input(type="checkbox", [(ngModel)]="form.group_available", class="rounded border-gray-300 text-orange-500")
+                        | 단체 가능
+                    label(class="flex items-center gap-1.5 text-[13px] text-gray-600 cursor-pointer")
+                        input(type="checkbox", [(ngModel)]="form.parking", class="rounded border-gray-300 text-orange-500")
+                        | 주차 가능
+
+                div
+                    label(class="block text-xs text-gray-500 mb-1") 설명
+                    textarea([(ngModel)]="form.description", rows="2",
+                        class="block w-full rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+
+                //- 메뉴 관리
+                div
+                    div(class="flex items-center justify-between mb-2")
+                        label(class="text-xs font-medium text-gray-500") 메뉴
+                        button((click)="addMenu()", class="text-xs text-orange-600 hover:text-orange-800") + 메뉴 추가
+                    div(*ngFor="let m of menus; let i = index", class="flex items-center gap-2 mb-2")
+                        input([(ngModel)]="m.name", placeholder="메뉴명",
+                            class="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                        input(type="number", [(ngModel)]="m.price", placeholder="가격",
+                            class="w-24 rounded-lg border border-gray-300 px-3 py-1.5 text-[13px] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 focus:outline-none")
+                        label(class="flex items-center gap-1 text-xs cursor-pointer")
+                            input(type="checkbox", [(ngModel)]="m.is_signature", class="rounded border-gray-300 text-orange-500")
+                            | ⭐
+                        button((click)="removeMenu(i)", class="text-red-400 hover:text-red-600 text-xs") ✕
+
+            div(class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2")
+                button((click)="showForm = false", class="px-4 py-1.5 rounded-lg border border-gray-300 text-[13px] text-gray-700 hover:bg-gray-50") 취소
+                button((click)="save()", class="px-4 py-1.5 rounded-lg bg-orange-500 text-[13px] text-white font-medium hover:bg-orange-600") 저장

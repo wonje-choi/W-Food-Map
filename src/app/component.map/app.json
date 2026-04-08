@@ -1,0 +1,12 @@
+{
+    "id": "component.map",
+    "mode": "component",
+    "title": "Naver Map",
+    "namespace": "map",
+    "category": "map",
+    "viewuri": "",
+    "preview": "",
+    "controller": "",
+    "layout": "",
+    "template": "wiz-component-map([restaurants]=\"\", [selectedId]=\"\", [centerLat]=\"\", [centerLng]=\"\", [radius]=\"\", [favorites]=\"\", (markerClick)=\"\")"
+}

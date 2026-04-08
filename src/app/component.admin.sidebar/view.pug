@@ -1,0 +1,92 @@
+div(class="flex h-full flex-col")
+    div(class="flex h-14 items-center px-3 border-b border-orange-100")
+        div(class="flex items-center gap-2")
+            div(class="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 text-white text-lg")
+                | 🍽
+            span(class="text-[15px] font-bold text-gray-900") 맛집 지도
+
+    nav(class="flex-1 px-2 py-3 space-y-1")
+        a([routerLink]="'/admin'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin') && !isActive('/admin/restaurants') && !isActive('/admin/settings') && !isActive('/admin/requests') && !isActive('/admin/reviews') && !isActive('/admin/ads') && !isActive('/admin/menus')",
+            [class.text-orange-700]="isActive('/admin') && !isActive('/admin/restaurants') && !isActive('/admin/settings') && !isActive('/admin/requests') && !isActive('/admin/reviews') && !isActive('/admin/ads') && !isActive('/admin/menus')",
+            [class.text-gray-600]="!isActive('/admin') || isActive('/admin/restaurants') || isActive('/admin/settings') || isActive('/admin/requests') || isActive('/admin/reviews') || isActive('/admin/ads') || isActive('/admin/menus')",
+            [class.hover:bg-gray-100]="!isActive('/admin') || isActive('/admin/restaurants') || isActive('/admin/settings') || isActive('/admin/requests') || isActive('/admin/reviews') || isActive('/admin/ads') || isActive('/admin/menus')")
+            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25a2.25 2.25 0 0 1-2.25-2.25v-2.25Z")
+            span 대시보드
+
+        a([routerLink]="'/admin/restaurants'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin/restaurants')",
+            [class.text-orange-700]="isActive('/admin/restaurants')",
+            [class.text-gray-600]="!isActive('/admin/restaurants')",
+            [class.hover:bg-gray-100]="!isActive('/admin/restaurants')")
+            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72M6.75 18h3.75a.75.75 0 0 0 .75-.75V13.5a.75.75 0 0 0-.75-.75H6.75a.75.75 0 0 0-.75.75v3.75c0 .414.336.75.75.75Z")
+            span 식당 관리
+
+        a([routerLink]="'/admin/requests'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin/requests')",
+            [class.text-orange-700]="isActive('/admin/requests')",
+            [class.text-gray-600]="!isActive('/admin/requests')",
+            [class.hover:bg-gray-100]="!isActive('/admin/requests')")
+            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3")
+            span 요청 게시판
+
+        div(class="h-px bg-gray-100 my-2")
+
+        a([routerLink]="'/admin/reviews'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin/reviews')",
+            [class.text-orange-700]="isActive('/admin/reviews')",
+            [class.text-gray-600]="!isActive('/admin/reviews')",
+            [class.hover:bg-gray-100]="!isActive('/admin/reviews')")
+            span(class="size-4 text-center") 📝
+            span 리뷰 관리
+
+        a([routerLink]="'/admin/ads'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin/ads')",
+            [class.text-orange-700]="isActive('/admin/ads')",
+            [class.text-gray-600]="!isActive('/admin/ads')",
+            [class.hover:bg-gray-100]="!isActive('/admin/ads')")
+            span(class="size-4 text-center") 📢
+            span 광고 관리
+
+        a([routerLink]="'/admin/menus'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin/menus')",
+            [class.text-orange-700]="isActive('/admin/menus')",
+            [class.text-gray-600]="!isActive('/admin/menus')",
+            [class.hover:bg-gray-100]="!isActive('/admin/menus')")
+            span(class="size-4 text-center") 🍜
+            span 메뉴 관리
+
+        div(class="h-px bg-gray-100 my-2")
+
+        a([routerLink]="'/admin/settings'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
+            [class.bg-orange-50]="isActive('/admin/settings')",
+            [class.text-orange-700]="isActive('/admin/settings')",
+            [class.text-gray-600]="!isActive('/admin/settings')",
+            [class.hover:bg-gray-100]="!isActive('/admin/settings')")
+            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z")
+            span 설정
+
+    div(class="px-2 py-3 border-t border-gray-100")
+        a([routerLink]="'/'",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition-colors")
+            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z")
+            span 지도 보기
+
+        button((click)="logout()",
+            class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium text-red-600 hover:bg-red-50 transition-colors w-full")
+            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                path(stroke-linecap="round", stroke-linejoin="round", d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9")
+            span 로그아웃

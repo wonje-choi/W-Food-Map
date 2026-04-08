@@ -1,0 +1,134 @@
+div(class="flex flex-col h-full bg-stone-50")
+    div(class="flex items-center justify-between px-6 py-4 border-b border-orange-100 bg-white")
+        div(class="flex items-center gap-3")
+            span(class="text-xl") 🍜
+            h1(class="text-lg font-semibold text-zinc-950") 메뉴 관리
+            span(class="text-xs text-gray-400") 총 {{ total }}건
+        div(class="flex items-center gap-2")
+            button(*ngIf="restaurantFilter",
+                (click)="bulkDeleteByRestaurant()",
+                class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors") 선택 식당 메뉴 전체 삭제
+            button((click)="openCreateModal()",
+                class="px-4 py-1.5 text-xs font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors") + 메뉴 등록
+
+    div(class="flex items-center gap-3 px-6 py-3 bg-white border-b border-orange-100")
+        select([(ngModel)]="restaurantFilter",
+            (change)="filterByRestaurant()",
+            class="text-[13px] border border-gray-200 rounded-lg px-3 py-1.5 w-56 focus:outline-none focus:ring-1 focus:ring-orange-300")
+            option(value="") 식당: 전체
+            option(*ngFor="let r of restaurants", [value]="r.id") {{ r.name }}
+
+        div(class="flex-1")
+        div(class="flex items-center gap-2")
+            input(type="text",
+                [(ngModel)]="keyword",
+                (keyup.enter)="search()",
+                placeholder="메뉴명 검색",
+                class="text-[13px] border border-gray-200 rounded-lg px-3 py-1.5 w-56 focus:outline-none focus:ring-1 focus:ring-orange-300")
+            button((click)="search()",
+                class="px-3 py-1.5 bg-orange-500 text-white rounded-lg text-xs font-medium hover:bg-orange-600 transition-colors") 검색
+
+    div(class="flex-1 min-h-0 overflow-hidden")
+        div(class="w-full h-full overflow-auto")
+            table(class="w-full text-[13px]")
+                thead
+                    tr(class="bg-stone-50 border-b border-gray-200 sticky top-0")
+                        th(class="text-left px-4 py-2.5 font-medium text-gray-500 w-44") 식당명
+                        th(class="text-left px-4 py-2.5 font-medium text-gray-500 cursor-pointer hover:text-orange-600",
+                            (click)="toggleSort('name')")
+                            | 메뉴명
+                            span(*ngIf="sortBy === 'name'", class="ml-1") {{ sortOrder === 'ASC' ? '▲' : '▼' }}
+                        th(class="text-right px-4 py-2.5 font-medium text-gray-500 w-28 cursor-pointer hover:text-orange-600",
+                            (click)="toggleSort('price')")
+                            | 가격
+                            span(*ngIf="sortBy === 'price'", class="ml-1") {{ sortOrder === 'ASC' ? '▲' : '▼' }}
+                        th(class="text-center px-4 py-2.5 font-medium text-gray-500 w-24") 시그니처
+                        th(class="text-left px-4 py-2.5 font-medium text-gray-500") 설명
+                        th(class="text-center px-4 py-2.5 font-medium text-gray-500 w-28") 관리
+                tbody
+                    tr(*ngFor="let m of menus",
+                        class="border-b border-gray-100 hover:bg-orange-50 transition-colors")
+                        td(class="px-4 py-2.5 text-gray-600") {{ m.restaurant_name }}
+                        td(class="px-4 py-2.5 font-medium text-gray-900") {{ m.name }}
+                        td(class="px-4 py-2.5 text-right text-gray-700") {{ formatPrice(m.price) }}
+                        td(class="px-4 py-2.5 text-center")
+                            span(*ngIf="m.is_signature",
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-700 font-medium") ⭐ 대표
+                            span(*ngIf="!m.is_signature",
+                                class="text-gray-300 text-xs") -
+                        td(class="px-4 py-2.5 text-gray-500 text-xs") {{ m.description || '-' }}
+                        td(class="px-4 py-2.5 text-center")
+                            div(class="flex items-center justify-center gap-2")
+                                button((click)="openEditModal(m, $event)",
+                                    class="text-orange-400 hover:text-orange-600 transition-colors")
+                                    svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                                        path(stroke-linecap="round", stroke-linejoin="round", d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10")
+                                button((click)="deleteMenu(m, $event)",
+                                    class="text-red-400 hover:text-red-600 transition-colors")
+                                    svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                                        path(stroke-linecap="round", stroke-linejoin="round", d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0")
+
+                    tr(*ngIf="menus.length === 0")
+                        td(colspan="6", class="px-4 py-12 text-center text-gray-400 text-sm") 메뉴가 없습니다.
+
+    div(class="flex items-center justify-between px-6 py-3 bg-white border-t border-orange-100")
+        span(class="text-xs text-gray-400") {{ total }}건 중 {{ (page - 1) * dump + 1 }}~{{ page * dump < total ? page * dump : total }}
+        div(class="flex items-center gap-2")
+            button((click)="prevPage()",
+                [disabled]="page <= 1",
+                class="px-3 py-1 text-xs rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 transition-colors") 이전
+            span(class="text-xs text-gray-600 font-medium") {{ page }}
+            button((click)="nextPage()",
+                [disabled]="page * dump >= total",
+                class="px-3 py-1 text-xs rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 transition-colors") 다음
+
+    // 등록/수정 모달
+    div(*ngIf="showModal",
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40")
+        div(class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4")
+            div(class="flex items-center justify-between px-6 py-4 border-b border-orange-100")
+                div(class="flex items-center gap-2")
+                    span(class="text-lg") 🍜
+                    h2(class="text-[15px] font-semibold text-gray-900") {{ editMode ? '메뉴 수정' : '메뉴 등록' }}
+                button((click)="closeModal()",
+                    class="p-1 rounded-lg hover:bg-gray-100 transition-colors")
+                    svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-5 text-gray-400")
+                        path(stroke-linecap="round", stroke-linejoin="round", d="M6 18 18 6M6 6l12 12")
+
+            div(class="p-6 space-y-4")
+                div
+                    label(class="block text-xs font-medium text-gray-600 mb-1") 식당 *
+                    select([(ngModel)]="form.restaurant_id",
+                        class="w-full text-[13px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-orange-300")
+                        option(value="") 식당 선택
+                        option(*ngFor="let r of restaurants", [value]="r.id") {{ r.name }}
+                div
+                    label(class="block text-xs font-medium text-gray-600 mb-1") 메뉴명 *
+                    input(type="text",
+                        [(ngModel)]="form.name",
+                        class="w-full text-[13px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-orange-300",
+                        placeholder="메뉴명 입력")
+                div
+                    label(class="block text-xs font-medium text-gray-600 mb-1") 가격 (원)
+                    input(type="number",
+                        [(ngModel)]="form.price",
+                        class="w-full text-[13px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-orange-300",
+                        placeholder="0")
+                div
+                    label(class="flex items-center gap-2 cursor-pointer")
+                        input(type="checkbox",
+                            [(ngModel)]="form.is_signature",
+                            class="rounded border-gray-300 text-orange-500 focus:ring-orange-300")
+                        span(class="text-[13px] text-gray-700") ⭐ 시그니처 메뉴
+                div
+                    label(class="block text-xs font-medium text-gray-600 mb-1") 설명
+                    textarea([(ngModel)]="form.description",
+                        rows="3",
+                        class="w-full text-[13px] border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-orange-300 resize-none",
+                        placeholder="메뉴 설명 (선택)")
+
+            div(class="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-100")
+                button((click)="closeModal()",
+                    class="px-4 py-2 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors") 취소
+                button((click)="saveMenu()",
+                    class="px-4 py-2 text-xs font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors") {{ editMode ? '수정' : '등록' }}

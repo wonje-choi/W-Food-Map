@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.requests",
+    "mode": "page",
+    "title": "/admin/requests",
+    "namespace": "admin.requests",
+    "category": "admin.requests",
+    "viewuri": "/admin/requests",
+    "preview": "",
+    "controller": "admin",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-requests()"
+}

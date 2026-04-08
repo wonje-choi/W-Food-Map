@@ -1,0 +1,47 @@
+div(class="p-6 space-y-6")
+    h1(class="text-lg font-bold text-gray-900 flex items-center gap-2")
+        span 📊
+        | 대시보드
+
+    //- 통계 카드
+    div(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4")
+        div(class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow")
+            div(class="flex items-center justify-between mb-3")
+                div(class="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center text-xl") 🍽
+                div(class="text-2xl font-bold text-gray-900") {{ stats.total_restaurants || 0 }}
+            div(class="text-xs text-gray-500") 등록 식당
+
+        div(class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow")
+            div(class="flex items-center justify-between mb-3")
+                div(class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-xl") 💬
+                div(class="text-2xl font-bold text-gray-900") {{ stats.total_reviews || 0 }}
+            div(class="text-xs text-gray-500") 전체 리뷰
+
+        div(class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow")
+            div(class="flex items-center justify-between mb-3")
+                div(class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center text-xl") ⚠️
+                div(class="text-2xl font-bold text-red-600") {{ stats.ad_reviews || 0 }}
+            div(class="text-xs text-gray-500") 광고 리뷰
+
+        div(class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow")
+            div(class="flex items-center justify-between mb-3")
+                div(class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center text-xl") 📋
+                div(class="text-2xl font-bold text-gray-900") {{ stats.total_menus || 0 }}
+            div(class="text-xs text-gray-500") 등록 메뉴
+
+    //- 카테고리별 분포
+    div(class="bg-white rounded-xl border border-gray-200 p-5")
+        h2(class="text-[15px] font-semibold text-gray-900 mb-4 flex items-center gap-2")
+            span 🏷️
+            | 카테고리별 식당 수
+        div(*ngIf="categoryStats.length === 0", class="py-8 text-center text-gray-400")
+            div(class="text-3xl mb-2") 📭
+            p(class="text-[13px]") 등록된 카테고리가 없습니다.
+        div(*ngIf="categoryStats.length > 0", class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3")
+            div(*ngFor="let cat of categoryStats",
+                class="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-50 border border-stone-100 hover:border-orange-200 hover:bg-orange-50/50 transition-colors")
+                span(class="text-2xl") {{ cat.icon }}
+                div(class="flex-1 min-w-0")
+                    div(class="text-[13px] font-medium text-gray-700 truncate") {{ cat.name }}
+                    div(class="text-xs text-gray-400") 식당
+                span(class="text-lg font-bold text-orange-600") {{ cat.count }}

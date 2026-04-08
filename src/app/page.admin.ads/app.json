@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.ads",
+    "mode": "page",
+    "title": "/admin/ads",
+    "namespace": "admin.ads",
+    "category": "admin",
+    "viewuri": "/admin/ads",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-ads()"
+}

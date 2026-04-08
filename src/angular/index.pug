@@ -1,19 +1,18 @@
 doctype html
-html(lang="en")
+html(lang="ko")
     head
         meta(charset="utf-8")
-        title SEASON Cloud Services
+        title 맛집 지도
         base(href="/")
         
         meta(name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0')
         meta(http-equiv='X-UA-Compatible' content='ie=edge')
 
-        // pwa config
         meta(name='msapplication-TileColor' content='#6C8DF6')
         meta(name='theme-color' content='#6C8DF6')
         meta(name='apple-mobile-web-app-status-bar-style' content='black')
         meta(name='apple-mobile-web-app-capable' content='yes')
-        meta(name='apple-mobile-web-app-title' content='SEASON Cloud Services')
+        meta(name='apple-mobile-web-app-title' content='맛집 지도')
         meta(name='mobile-web-app-capable' content='yes')
         meta(name='HandheldFriendly' content='True')
         meta(name='MobileOptimized' content='320')
@@ -28,12 +27,8 @@ html(lang="en")
         link(rel="icon" sizes="192x192" href="/assets/brand/icon.ico")
         link(rel="icon" sizes="57x57" href="/assets/brand/icon.ico")
 
-        link(rel="manifest" href="/manifest.json")
-
-        script(type="text/javascript").
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js', {scope: '/'}).then((reg) => {});
-            }
+        //- 네이버 지도 API v3
+        script(type="text/javascript", src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=euojeov4gb&submodules=geocoder")
 
     body
         app-root

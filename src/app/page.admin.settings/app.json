@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.settings",
+    "mode": "page",
+    "title": "/admin/settings",
+    "namespace": "admin.settings",
+    "category": "admin.settings",
+    "viewuri": "/admin/settings",
+    "preview": "",
+    "controller": "admin",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-settings()"
+}

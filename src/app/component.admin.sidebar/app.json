@@ -1,0 +1,12 @@
+{
+    "id": "component.admin.sidebar",
+    "mode": "component",
+    "title": "Admin Sidebar",
+    "namespace": "admin.sidebar",
+    "category": "admin.sidebar",
+    "viewuri": "",
+    "preview": "",
+    "controller": "",
+    "layout": "",
+    "template": "wiz-component-admin-sidebar()"
+}

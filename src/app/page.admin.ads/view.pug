@@ -1,0 +1,114 @@
+div(class="flex flex-col h-full bg-stone-50")
+    div(class="flex items-center justify-between px-6 py-4 border-b border-orange-100 bg-white")
+        div(class="flex items-center gap-3")
+            span(class="text-xl") 📢
+            h1(class="text-lg font-semibold text-zinc-950") 광고 관리
+        div(class="flex items-center gap-3")
+            label(class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer")
+                input(type="checkbox",
+                    [checked]="showAll",
+                    (change)="toggleShowAll()",
+                    class="rounded border-gray-300 text-orange-500 focus:ring-orange-300")
+                | 전체 리뷰 보기
+
+    div(class="grid grid-cols-3 gap-4 px-6 py-4")
+        div(class="bg-white rounded-xl p-4 border border-orange-100")
+            div(class="flex items-center gap-2 mb-1")
+                span(class="text-lg") 📊
+                span(class="text-xs text-gray-500") 전체 리뷰
+            div(class="text-2xl font-bold text-gray-900") {{ stats.total }}
+        div(class="bg-white rounded-xl p-4 border border-red-100")
+            div(class="flex items-center gap-2 mb-1")
+                span(class="text-lg") 🚫
+                span(class="text-xs text-gray-500") 광고 리뷰
+            div(class="text-2xl font-bold text-red-600") {{ stats.ad_count }}
+        div(class="bg-white rounded-xl p-4 border border-amber-100")
+            div(class="flex items-center gap-2 mb-1")
+                span(class="text-lg") 📈
+                span(class="text-xs text-gray-500") 광고 비율
+            div(class="text-2xl font-bold text-amber-600") {{ stats.ratio }}%
+
+    div(class="flex items-center gap-3 px-6 py-3 bg-white border-y border-orange-100")
+        div(*ngIf="selectedIds.size > 0", class="flex items-center gap-2")
+            span(class="text-xs text-gray-600") {{ selectedIds.size }}건 선택
+            button((click)="bulkAction('mark_ad')",
+                class="px-3 py-1 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors") 광고 지정
+            button((click)="bulkAction('unmark_ad')",
+                class="px-3 py-1 text-xs font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 transition-colors") 일반 변경
+
+        div(class="flex-1")
+        div(class="flex items-center gap-2")
+            input(type="text",
+                [(ngModel)]="keyword",
+                (keyup.enter)="search()",
+                placeholder="식당명 또는 리뷰 내용 검색",
+                class="text-[13px] border border-gray-200 rounded-lg px-3 py-1.5 w-64 focus:outline-none focus:ring-1 focus:ring-orange-300")
+            button((click)="search()",
+                class="px-3 py-1.5 bg-orange-500 text-white rounded-lg text-xs font-medium hover:bg-orange-600 transition-colors") 검색
+
+    div(class="flex-1 min-h-0 overflow-hidden px-6 py-2")
+        div(class="w-full h-full overflow-auto bg-white rounded-xl border border-gray-100")
+            table(class="w-full text-[13px]")
+                thead
+                    tr(class="bg-stone-50 border-b border-gray-200 sticky top-0")
+                        th(class="text-center px-3 py-2.5 w-10")
+                            input(type="checkbox",
+                                [checked]="selectAll",
+                                (change)="toggleSelectAll()",
+                                class="rounded border-gray-300 text-orange-500 focus:ring-orange-300")
+                        th(class="text-left px-4 py-2.5 font-medium text-gray-500 w-36") 식당명
+                        th(class="text-left px-4 py-2.5 font-medium text-gray-500") 리뷰 요약
+                        th(class="text-center px-4 py-2.5 font-medium text-gray-500 w-24") 출처
+                        th(class="text-center px-4 py-2.5 font-medium text-gray-500 w-20") 상태
+                        th(class="text-center px-4 py-2.5 font-medium text-gray-500 w-36") 등록일
+                        th(class="text-center px-4 py-2.5 font-medium text-gray-500 w-20") 관리
+                tbody
+                    tr(*ngFor="let r of reviews",
+                        class="border-b border-gray-100 hover:bg-orange-50 transition-colors",
+                        [class.bg-red-50]="r.is_ad")
+                        td(class="text-center px-3 py-2.5")
+                            input(type="checkbox",
+                                [checked]="selectedIds.has(r.id)",
+                                (change)="toggleSelect(r.id)",
+                                class="rounded border-gray-300 text-orange-500 focus:ring-orange-300")
+                        td(class="px-4 py-2.5 font-medium text-gray-900") {{ r.restaurant_name }}
+                        td(class="px-4 py-2.5 text-gray-600") {{ truncate(r.content_summary) }}
+                        td(class="px-4 py-2.5 text-center")
+                            span(class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700") {{ r.source === 'naver_blog' ? '네이버' : r.source }}
+                        td(class="px-4 py-2.5 text-center")
+                            button((click)="toggleAd(r, $event)",
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium transition-colors",
+                                [class]="r.is_ad ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'") {{ r.is_ad ? '🚫 광고' : '✅ 일반' }}
+                        td(class="px-4 py-2.5 text-center text-gray-400 text-xs") {{ formatDate(r.created) }}
+                        td(class="px-4 py-2.5 text-center")
+                            button((click)="deleteReview(r, $event)",
+                                class="text-red-400 hover:text-red-600 transition-colors")
+                                svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4")
+                                    path(stroke-linecap="round", stroke-linejoin="round", d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0")
+
+                    tr(*ngIf="reviews.length === 0")
+                        td(colspan="7", class="px-4 py-12 text-center text-gray-400 text-sm") 광고 리뷰가 없습니다.
+
+    div(*ngIf="stats.top_ad_restaurants.length > 0",
+        class="px-6 pb-3")
+        div(class="bg-white rounded-xl border border-orange-100 p-4")
+            h3(class="text-[13px] font-semibold text-gray-700 mb-3") 🏪 광고 리뷰 많은 식당 TOP 10
+            div(class="grid grid-cols-2 gap-2")
+                div(*ngFor="let t of stats.top_ad_restaurants",
+                    class="flex items-center justify-between px-3 py-2 bg-stone-50 rounded-lg")
+                    span(class="text-xs text-gray-700 font-medium") {{ t.restaurant_name }}
+                    div(class="flex items-center gap-2 text-xs")
+                        span(class="text-red-500") 광고 {{ t.ad_count }}건
+                        span(class="text-gray-400") / {{ t.total }}건
+                        span(class="text-amber-600 font-medium") {{ t.ratio }}%
+
+    div(class="flex items-center justify-between px-6 py-3 bg-white border-t border-orange-100")
+        span(class="text-xs text-gray-400") {{ total }}건 중 {{ (page - 1) * dump + 1 }}~{{ page * dump < total ? page * dump : total }}
+        div(class="flex items-center gap-2")
+            button((click)="prevPage()",
+                [disabled]="page <= 1",
+                class="px-3 py-1 text-xs rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 transition-colors") 이전
+            span(class="text-xs text-gray-600 font-medium") {{ page }}
+            button((click)="nextPage()",
+                [disabled]="page * dump >= total",
+                class="px-3 py-1 text-xs rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 transition-colors") 다음

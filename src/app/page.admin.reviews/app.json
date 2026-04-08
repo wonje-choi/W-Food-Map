@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.reviews",
+    "mode": "page",
+    "title": "/admin/reviews",
+    "namespace": "admin.reviews",
+    "category": "admin",
+    "viewuri": "/admin/reviews",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-reviews()"
+}

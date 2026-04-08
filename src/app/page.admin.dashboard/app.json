@@ -1,0 +1,12 @@
+{
+    "id": "page.admin.dashboard",
+    "mode": "page",
+    "title": "/admin",
+    "namespace": "admin.dashboard",
+    "category": "admin.dashboard",
+    "viewuri": "/admin",
+    "preview": "",
+    "controller": "admin",
+    "layout": "layout.admin",
+    "template": "wiz-page-admin-dashboard()"
+}

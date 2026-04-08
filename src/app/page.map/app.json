@@ -1,0 +1,12 @@
+{
+    "id": "page.map",
+    "mode": "page",
+    "title": "/",
+    "namespace": "map",
+    "category": "map",
+    "viewuri": "/",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.empty",
+    "template": "wiz-page-map()"
+}
